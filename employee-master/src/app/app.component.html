@@ -1,0 +1,470 @@
+<div class="container">
+    <div class="row d-flex justify-content-center align-items-center mt-3">
+        <div class="col-lg-12 ">
+            <div class="heading mt-3 py-4 text-center">
+                <h2>Employee Master Screen</h2>
+            </div>
+            <div class="mt-3">
+                <div class="heading-links p-3 ">
+                    <button class="btn btn-outline-secondary" (click)="ViewEmp()">Employees List</button>
+                </div>
+            </div>
+            <!-- Header section -->
+            <div class="main-section" *ngIf="!ViewAddEmp && !ViewEmpSection">
+                <div class="container mt-3">
+                    <div class="row d-flex align-items-center">
+                        <div class="col-lg-9 col-md-8 col-sm-12">
+                            <div class="input-group ">
+                                <input type="text" class="form-control" [(ngModel)]="searchTerm" (input)="applyFilter()"
+                                    placeholder="Search Employee..." />
+                                <button class="btn btn-outline-secondary" type="button" (click)="clearFilter()">
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-4 col-sm-12">
+                            <button class="btn btn-outline-primary w-100" (click)="addEmp()">
+                                + Add Employee
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- primary-details table section  -->
+                <div class="container mt-3">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped text-light text-center">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Emp ID</th>
+                                    <th>Emp Name</th>
+                                    <th>Department</th>
+                                    <th>Job Title</th>
+                                    <th>Job Type</th>
+                                    <th>Hire Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let emp of paginatedEmployees; let i = index">
+                                    <td>{{ emp.personal?.empId }}</td>
+                                    <td>{{ emp.personal?.firstName }} {{ emp.personal?.lastName }}</td>
+                                    <td>{{ emp.employment?.department }}</td>
+                                    <td>{{ emp.employment?.jobTitle }}</td>
+                                    <td>{{ emp.employment?.employmentType }}</td>
+                                    <td>{{ emp.employment?.hireDate | date:'dd-MM-yyyy' }}</td>
+                                    <td>{{ emp.employment?.status }}</td>
+                                    <td>
+                                <tr>
+                                    <td>
+                                        <div class="gap-2 d-flex justify-content-end">
+                                            <button class="btn btn-outline-primary btn-sm"
+                                                (click)="viewEmployee(emp)">View</button>
+                                            <button class="btn btn-outline-warning btn-sm"
+                                                (click)="onEditEmployee(emp)">Edit</button>
+                                            <button class="btn btn-outline-danger btn-sm"
+                                                (click)="deleteEmployee(emp._id)">Delete</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                </td>
+                                </tr>
+
+                                <!-- Optional: Show message if list is empty -->
+                                <tr *ngIf="employees.length === 0">
+                                    <td colspan="8">No employee records found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-center align-items-center mt-3">
+                    <nav *ngIf="totalPages > 1">
+                        <ul class="pagination">
+                            <li class="page-item" [class.disabled]="currentPage === 1">
+                                <a class="page-link" (click)="currentPage = currentPage - 1">&laquo;</a>
+                            </li>
+
+                            <li class="page-item" *ngFor="let page of [].constructor(totalPages); let pageIndex = index"
+                                [class.active]="currentPage === (pageIndex + 1)">
+                                <a class="page-link" (click)="currentPage = pageIndex + 1">{{ pageIndex + 1 }}</a>
+                            </li>
+
+                            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                <a class="page-link" (click)="currentPage = currentPage + 1">&raquo;</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+            </div>
+
+            <!-- View Section  -->
+            <div class="view-section" *ngIf="ViewEmpSection">
+                <h4 class="text-center mb-3">Employee Details: {{ selectedEmp.personal?.empId }}</h4>
+
+                <!-- Personal Info -->
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">👤 Personal Details</div>
+                    <div class="card-body">
+                        <p><strong>Name:</strong> {{ selectedEmp.personal?.firstName }} {{
+                            selectedEmp.personal?.lastName }}</p>
+                        <p><strong>DOB:</strong> {{ selectedEmp.personal?.dob | date:'dd-MM-yyyy' }}</p>
+                        <p><strong>Gender:</strong> {{ selectedEmp.personal?.gender }}</p>
+                        <p><strong>Email:</strong> {{ selectedEmp.personal?.email }}</p>
+                        <p><strong>Phone:</strong> {{ selectedEmp.personal?.phone }}</p>
+                    </div>
+                </div>
+                <!-- Employment Details -->
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">👤 Employment Details</div>
+                    <div class="card-body">
+                        <p><strong>Employee Id:</strong> {{ selectedEmp.personal?.empId }} </p>
+                        <p><strong>Department:</strong> {{ selectedEmp.employment?.department }} </p>
+                        <p><strong>Job Title:</strong> {{ selectedEmp.employment?.jobTitle }}</p>
+                        <p><strong>Employment Type:</strong> {{ selectedEmp.employment?.employmentType }}</p>
+                        <p><strong>Hire Date:</strong> {{ selectedEmp.employment?.hireDate | date:'dd-MM-yyyy' }}
+                        </p>
+                        <p><strong>Status:</strong> {{ selectedEmp.employment?.status }}</p>
+                        <p><strong>Manager/Supervisor:</strong> {{ selectedEmp.employment?.manager }}</p>
+                    </div>
+                </div>
+                <!-- Compensation -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">💰 Compensation</div>
+                    <div class="card-body">
+                        <p><strong>Salary:</strong> ₹{{ selectedEmp.compensation?.salary }}</p>
+                        <p><strong>Pay Frequency:</strong> {{ selectedEmp.compensation?.payFrequency }}</p>
+                        <p><strong>Bank Account:</strong> {{ selectedEmp.compensation?.bankAccount }}</p>
+                    </div>
+                </div>
+                <!-- Address -->
+                <div class="card mb-3">
+                    <div class="card-header bg-warning text-dark">📍 Address</div>
+                    <div class="card-body">
+                        <p><strong>Address:</strong> {{ selectedEmp.address?.addressLine1 }}
+                            {{ selectedEmp.address?.addressLine2 }} </p>
+                        <p><strong>City:</strong> {{ selectedEmp.address?.city }}</p>
+                        <p><strong>State:</strong> {{ selectedEmp.address?.state }}</p>
+                        <p><strong>Postal Code:</strong> {{ selectedEmp.address?.postalCode }}</p>
+                        <p><strong>Country:</strong> {{ selectedEmp.address?.country }}</p>
+                    </div>
+                </div>
+
+                <!-- Other -->
+                <div class="card mb-3">
+                    <div class="card-header bg-secondary text-white">📝 Other Details</div>
+                    <div class="card-body">
+                        <p><strong>Emergency Contact:</strong> {{ selectedEmp.other?.emergencyContactName }} ({{
+                            selectedEmp.other?.emergencyContactNumber }})</p>
+                        <p><strong>Emergency Notes:</strong> {{ selectedEmp.other?.notes }}</p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn btn-outline-dark" (click)="closeView()">Close</button>
+                </div>
+            </div>
+            <!-- Add Employees section -->
+            <div class="container">
+                <div class="add-emp-section mt-4" *ngIf="ViewAddEmp">
+                    <ul class="nav nav-underline" role="tablist">
+                        <li class="nav-item" *ngFor="let tab of tabs" role="presentation">
+                            <button class="nav-link" [ngClass]="{ active: currentTab === tab }" (click)="goToTab(tab)"
+                                type="button" role="tab">
+                                {{ tab | titlecase }} Info
+                            </button>
+                        </li>
+                    </ul>
+                    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="tab-content mt-3">
+                        <!-- Personal -->
+                        <div *ngIf="currentTab === 'personal'" formGroupName="personal">
+                            <div class="container">
+                                <div class="row justify-content-center">
+                                    <div class="col-md-10 p-3">
+                                        <div class="row g-4">
+
+                                            <!-- Emp ID (readonly) -->
+                                            <div class="col-md-4">
+                                                <label>Emp Id</label>
+                                                <input type="text" class="form-control" [value]="generatedEmpId" readonly/>
+                                            </div>
+
+                                            <!-- First Name -->
+                                            <div class="col-md-4">
+                                                <label>First Name <span class="text-danger">*</span></label>
+                                                <input type="text" formControlName="firstName" class="form-control" />
+                                                <div *ngIf="form.get('personal.firstName')?.touched && form.get('personal.firstName')?.invalid"
+                                                    class="text-danger">
+                                                    First Name is required
+                                                </div>
+                                            </div>
+
+                                            <!-- Last Name -->
+                                            <div class="col-md-4">
+                                                <label>Last Name</label>
+                                                <input type="text" formControlName="lastName" class="form-control" />
+                                            </div>
+
+                                            <!-- DOB -->
+                                            <div class="col-md-6">
+                                                <label for="dob">Date of Birth <span
+                                                        class="text-danger">*</span></label>
+                                                <input type="date" id="dob" class="form-control" formControlName="dob"
+                                                    (focus)="showNativeDatePicker($event)" />
+                                                <div *ngIf="form.get('personal.dob')?.touched && form.get('personal.dob')?.invalid"
+                                                    class="text-danger">
+                                                    Date of Birth is required
+                                                </div>
+                                            </div>
+
+
+                                            <!-- Gender -->
+                                            <div class="col-md-6">
+                                                <label>Gender <span class="text-danger">*</span></label>
+                                                <select formControlName="gender" class="form-select">
+                                                    <option value="">Select</option>
+                                                    <option>Male</option>
+                                                    <option>Female</option>
+                                                    <option>Other</option>
+                                                </select>
+                                                <div *ngIf="form.get('personal.gender')?.touched && form.get('personal.gender')?.invalid"
+                                                    class="text-danger">
+                                                    Gender is required
+                                                </div>
+                                            </div>
+
+                                            <!-- Email -->
+                                            <div class="col-md-6">
+                                                <label>Email <span class="text-danger">*</span></label>
+                                                <input type="email" formControlName="email" class="form-control" />
+                                                <div *ngIf="form.get('personal.email')?.touched && form.get('personal.email')?.invalid"
+                                                    class="text-danger">
+                                                    Valid Email is required
+                                                </div>
+                                            </div>
+
+                                            <!-- Phone -->
+                                            <div class="col-md-6">
+                                                <label>Phone <span class="text-danger">*</span></label>
+                                                <input type="text" formControlName="phone" class="form-control" />
+                                                <div *ngIf="form.get('personal.phone')?.touched && form.get('personal.phone')?.invalid"
+                                                    class="text-danger">
+                                                    Phone number is required
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <!-- Next Button -->
+                                        <div class="d-flex justify-content-end mt-3 gap-2">
+                                            <button type="button" class="btn btn-secondary"
+                                                (click)="onReset('personal')">Cancel</button>
+                                            <button type="button" class="btn btn-primary"
+                                                [disabled]="!form.get('personal')?.valid"
+                                                (click)="goToNext('employment')">Next</button>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Employment -->
+                        <div *ngIf="currentTab === 'employment'" formGroupName="employment">
+                            <div class="row g-4 justify-content-center">
+                                <div class="col-md-10 p-3">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label>Department <span class="text-danger">*</span></label>
+                                            <select formControlName="department" class="form-select">
+                                                <option value="">Select</option>
+                                                <option>IT</option>
+                                                <option>HR</option>
+                                                <option>Sales</option>
+                                                <option>Production</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Job Title <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="jobTitle" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Employment Type <span class="text-danger">*</span></label>
+                                            <select formControlName="employmentType" class="form-select">
+                                                <option value="">Select</option>
+                                                <option>Permanent</option>
+                                                <option>Temporary</option>
+                                                <option>Contract</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Hire Date <span class="text-danger">*</span></label>
+                                            <input type="date" formControlName="hireDate" class="form-control"
+                                                (click)="showNativeDatePicker($event)" />
+
+                                            <div *ngIf="form.get('personal.hireDate')?.touched && form.get('personal.hireDate')?.invalid"
+                                                class="text-danger mt-1">
+                                                Hire Date is required
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-md-6">
+                                            <label>Status <span class="text-danger">*</span></label>
+                                            <select formControlName="status" class="form-select">
+                                                <option value="">Select</option>
+                                                <option>Working</option>
+                                                <option>Relived</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Manager/Supervisor <span class="text-danger">*</span></label>
+                                            <select formControlName="manager" class="form-select">
+                                                <option value="">Select</option>
+                                                <option>Manager</option>
+                                                <option>Supervisor</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end mt-3 gap-2">
+                                        <button type="button" class="btn btn-secondary"
+                                            (click)="onReset('employment')">Cancel</button>
+                                        <button type="button" class="btn btn-primary" (click)="goToNext('compensation')"
+                                            [disabled]="!form.get('employment')?.valid">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compensation -->
+                        <div *ngIf="currentTab === 'compensation'" formGroupName="compensation">
+                            <div class="row g-4 justify-content-center">
+                                <div class="col-lg-10 p-3">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label>Salary <span class="text-danger">*</span></label>
+                                            <input type="number" formControlName="salary" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Pay Frequency <span class="text-danger">*</span></label>
+                                            <select formControlName="payFrequency" class="form-select">
+                                                <option value="">Select</option>
+                                                <option>Monthly</option>
+                                                <option>Weekly</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Bank Account <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="bankAccount" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end mt-3 gap-2">
+                                        <button type="button" class="btn btn-secondary"
+                                            (click)="onReset('compensation')">Cancel</button>
+                                        <button type="button" class="btn btn-primary" (click)="goToNext('address')"
+                                            [disabled]="!form.get('compensation')?.valid">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div *ngIf="currentTab === 'address'" formGroupName="address">
+                            <div class="row g-4 justify-content-center">
+                                <div class="col-lg-10">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label>Address Line 1 <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="addressLine1" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Address Line 2</label>
+                                            <input type="text" formControlName="addressLine2" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>City <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="city" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="state">State <span class="text-danger">*</span></label>
+                                            <ng-select formControlName="state" [items]="states" bindLabel="name"
+                                                bindValue="id" placeholder="Select a state" [searchable]="true"
+                                                [clearable]="true">
+                                            </ng-select>
+
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Postal Code <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="number" formControlName="postalCode" class="form-control" />
+                                        </div>
+                                        <div class="col-md-6 py-2">
+                                            <label>Country <span class="text-danger">*</span></label>
+                                            <ng-select formControlName="country" [items]="countries" bindLabel="name"
+                                                bindValue="id" placeholder="Select a Country" [searchable]="true"
+                                                [clearable]="true">
+                                            </ng-select>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end mt-3 gap-2">
+                                        <button type="button" class="btn btn-secondary"
+                                            (click)="onReset('address')">Cancel</button>
+                                        <button type="button" class="btn btn-primary" (click)="goToNext('other')"
+                                            [disabled]="!form.get('personal')?.valid">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other Info -->
+                        <div *ngIf="currentTab === 'other'" formGroupName="other">
+                            <div class="row g-3 justify-content-center">
+                                <div class="col-lg-10">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label>Emergency Contact Name <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="emergencyContactName"
+                                                class="form-control" />
+                                            <div class="text-danger"
+                                                *ngIf="form.get('other.emergencyContactName')?.touched && form.get('other.emergencyContactName')?.invalid">
+                                                Name is required
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>Emergency Contact Number <span class="text-danger">*</span></label>
+                                            <input type="text" formControlName="emergencyContactNumber"
+                                                class="form-control" />
+                                            <div class="text-danger"
+                                                *ngIf="form.get('other.emergencyContactNumber')?.touched && form.get('other.emergencyContactNumber')?.invalid">
+                                                Contact number is required
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label>Notes / Comments</label>
+                                            <textarea formControlName="notes" class="form-control" rows="5"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end mt-5 gap-2" *ngIf="isEditing">
+                                <button type="button" class="btn btn-success"
+                                    (click)="updateAllDetails()">Update</button>
+                                <button type="button" class="btn btn-secondary"
+                                    (click)="onReset('other')">Cancel</button>
+                            </div>
+                            <div class="d-flex justify-content-end mt-5 gap-2" *ngIf="!isEditing">
+                                <button type="submit" class="btn btn-success">Save</button>
+                                <button type="button" class="btn btn-secondary"
+                                    (click)="onReset('other')">Cancel</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div> <router-outlet></router-outlet>
